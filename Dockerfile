@@ -21,6 +21,10 @@ RUN cd /comfyui \
     && uv pip install --python /opt/venv/bin/python -r requirements.txt \
     && uv pip install --python /opt/venv/bin/python "transformers>=4.50.3,<5" "huggingface-hub<1.0"
 
+# --- worker patch: return Save3DAdvanced GLB files (stock handler only reads "images") ---
+COPY patch_handler.py /tmp/patch_handler.py
+RUN python3 /tmp/patch_handler.py /handler.py && python3 -m py_compile /handler.py
+
 # Worker's own smoke test: start ComfyUI briefly on CPU (imports all nodes).
 RUN cd /comfyui && timeout 300 /opt/venv/bin/python main.py --quick-test-for-ci --cpu
 
