@@ -25,6 +25,11 @@ RUN cd /comfyui \
 COPY patch_handler.py /tmp/patch_handler.py
 RUN python3 /tmp/patch_handler.py /handler.py && python3 -m py_compile /handler.py
 
+# --- extra model paths on the network volume for TRELLIS.2 model types ---
+# worker's extra_model_paths.yaml lacks diffusion_models / geometry_estimation / background_removal
+RUN printf '  diffusion_models: models/diffusion_models/\n  geometry_estimation: models/geometry_estimation/\n  background_removal: models/background_removal/\n' >> /comfyui/extra_model_paths.yaml \
+    && cat /comfyui/extra_model_paths.yaml
+
 # Worker's own smoke test: start ComfyUI briefly on CPU (imports all nodes).
 RUN cd /comfyui && timeout 300 /opt/venv/bin/python main.py --quick-test-for-ci --cpu
 
